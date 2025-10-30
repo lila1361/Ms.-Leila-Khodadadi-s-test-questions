@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<title>آزمون تستی لیلا خدادادی</title>
+<style>
+body { font-family: Tahoma, sans-serif; margin:0; padding:0; background: linear-gradient(135deg, #f9f9f9, #d0e6f7); text-align:center; }
+.container { max-width:700px; margin:auto; background:#fff; padding:20px; border-radius:15px; box-shadow: 0 8px 15px rgba(0,0,0,0.2); margin-top:30px;}
+h1 { color:#333; }
+button { padding:10px 20px; font-size:16px; border-radius:10px; cursor:pointer; margin-top:10px; transition: all 0.2s;}
+button:hover { transform: scale(1.05); background-color:#6ac1ff; color:#fff;}
+.question-card { background: linear-gradient(135deg, #ffe3b3, #ffd699); padding:15px; border-radius:10px; margin-top:20px; }
+.options label { display:block; margin:5px 0; cursor:pointer; padding:5px; border-radius:5px; transition:0.2s; }
+.options input:checked + span { background-color:#6ac1ff; color:#fff; padding:5px; border-radius:5px; }
+#result { font-weight:bold; color:#006600; margin-top:20px; font-size:18px; }
+</style>
+</head>
+<body>
+
+<div class="container" id="startPage">
+<h1>سلام لیلا خدادادی!</h1>
+<p>لطفاً نام و نام خانوادگی خود را وارد کنید:</p>
+<input type="text" id="userName" placeholder="نام و نام خانوادگی">
+<br>
+<button id="startBtn">شروع آزمون</button>
+<audio id="startSound" src="https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg"></audio>
+</div>
+
+<div class="container" id="quizPage" style="display:none;">
+<h1>آزمون تستی</h1>
+<div id="questionContainer"></div>
+<button id="nextBtn">سوال بعد</button>
+<audio id="correctSound" src="https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg"></audio>
+<audio id="finishSound" src="https://actions.google.com/sounds/v1/cartoon/slide_whistle_to_drum_hit.ogg"></audio>
+</div>
+
+<div class="container" id="resultPage" style="display:none;">
+<h1>نتیجه آزمون</h1>
+<p id="result"></p>
+</div>
+
+<script>
+const questions = [
+{q:"1- چند بسته صدتایی می‌شود هزارتا؟", a:["۹تا","۸تا","۵تا","۱۰تا"], correct:3},
+{q:"2- ساعت ۱ وقتی می‌رود بعدازظهر می‌شود ساعت چند؟", a:["۱۵","۱۴","۱۳","۱۶"], correct:2},
+{q:"3- یک شکل مستطیل چند خط تقارن دارد؟", a:["۲تا","۳تا","۴تا","یکی"], correct:0},
+{q:"4- جمع دو عدد را که حاصل جمع آنها ۹ شود، به چند حالت می‌شود نوشت؟", a:["۵ حالت","۶ حالت","۸ حالت","۱۰ حالت"], correct:3},
+{q:"5- شباهت عدد و رقم مثل شباهت...؟", a:["دوست و دشمن","دوست و همسایه","حرف و کلمه","دوتا دوست"], correct:2},
+{q:"6- هم معنی کلمه ثبت نام می‌شود؟", a:["آغوش","فکر","نام نویسی","ناراحت"], correct:2},
+{q:"7- مخالف کلمه آشنا چیست؟", a:["آشنایی","غریبه","غریبگی","دوست"], correct:0},
+{q:"8- کدام گزینه هم خانواده خاطرات است؟", a:["مخاطره","خطر","خطرات","خاطره"], correct:3},
+{q:"9- علی و عباس به سینما...؟ با کدام گزینه مناسب کامل می‌شود؟", a:["رفتند","آمدند","رفتیم","آمدند"], correct:0},
+{q:"10- روشهای کاوشگری دانشمندان به ترتیب مرحله دوم چیست؟", a:["مشاهده","پرسش","فرضیه سازی","جمع آوری اطلاعات"], correct:1},
+{q:"11- در بشقاب سلامت بهتر است کمتر از کدام گروه مواد غذایی استفاده کنیم؟", a:["گروه غلات","گروه میوه و سبزی","گروه شیر و لبنیات","گروه چربی‌ها"], correct:3},
+{q:"12- در بسته بندی بعضی خوراکی‌ها مواد نگهدارنده و مواد افزودنی نوشته شده، اینها چه معنی دارند؟", a:["تاریخ مصرف","تاریخ تولید","خوشمزه بودن","زمان نگهداری را افزایش می‌دهد"], correct:3},
+{q:"13- برای اندازه گیری مواد مختلف از چه وسیله‌ای استفاده کنیم؟", a:["حس لامسه","حس بینایی","ترازوهای مختلف","متر"], correct:2},
+{q:"14- اگر همه انسان‌ها شبیه هم بودند، چه می‌شد؟", a:["توانایی‌هاشان کاملاً شبیه هم بود","نمی‌توانستند یکدیگر را تشخیص دهند","همه یک شغل داشتند و نیازهای یکدیگر را برطرف نمی‌کردند","همه موارد"], correct:3},
+{q:"15- از درس سوم هدیه‌ها فهمیدیم کسی که همیشه بهترین یار و محافظ ماست کیست؟", a:["پدر","مادر","دوستانم","خدا"], correct:3}
+];
+
+let currentQuestion=0, score=0, userName="";
+const startPage=document.getElementById('startPage');const quizPage=document.getElementById('quizPage');
+const resultPage=document.getElementById('resultPage');
+const questionContainer=document.getElementById('questionContainer');
+const nextBtn=document.getElementById('nextBtn');
+const startBtn=document.getElementById('startBtn');
+const resultText=document.getElementById('result');
+const startSound=document.getElementById('startSound');
+const correctSound=document.getElementById('correctSound');
+const finishSound=document.getElementById('finishSound');
+
+startBtn.addEventListener('click', ()=>{
+    userName=document.getElementById('userName').value.trim();
+    if(userName===""){ alert("لطفاً نام و نام خانوادگی خود را وارد کنید."); return;}
+    startSound.play();
+    startPage.style.display="none";
+    quizPage.style.display="block";
+    showQuestion();
+});
+
+function showQuestion(){
+    const q=questions[currentQuestion];
+    let html=<div class="question-card">${q.q}</div><div class="options">;
+    q.a.forEach((option,i)=>{
+        html+=<label><input type="radio" name="option" value="${i}"> <span>${option}</span></label>;
+    });
+    html+="</div>";
+    questionContainer.innerHTML=html;
+}
+
+nextBtn.addEventListener('click', ()=>{
+    const selected=document.querySelector('input[name="option"]:checked');
+    if(!selected){ alert("لطفاً یک گزینه انتخاب کنید."); return;}
+    if(parseInt(selected.value)===questions[currentQuestion].correct) correctSound.play(), score++;
+    currentQuestion++;
+    if(currentQuestion<questions.length) showQuestion();
+    else showResult();
+});
+
+function showResult(){
+    quizPage.style.display="none";
+    resultPage.style.display="block";
+    finishSound.play();
+    resultText.innerHTML=${userName} از ${questions.length} سوال، ${score} سوال را درست پاسخ داد. 🎉;
+}
+</script>
+
+</body>
+</html>
